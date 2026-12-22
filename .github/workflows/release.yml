@@ -76,8 +76,9 @@ jobs:
           if [ "$VERSION" = "$GITHUB_REF_NAME" ]; then VERSION="0.1.0"; fi
           export VERSION
           go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+          envsubst < packaging/nfpm.yaml > /tmp/nfpm.yaml
           for format in deb rpm archlinux; do
-            "$(go env GOPATH)/bin/nfpm" package --config packaging/nfpm.yaml --packager "$format" --target .
+            "$(go env GOPATH)/bin/nfpm" package --config /tmp/nfpm.yaml --packager "$format" --target .
           done
           ls -l *.deb *.rpm *.pkg.tar.zst
 
