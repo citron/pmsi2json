@@ -1,0 +1,15 @@
+name: pmsi2json
+arch: ${PKG_ARCH}
+platform: linux
+version: ${VERSION}
+maintainer: William Gacquer
+description: Convertisseur de fichiers PMSI RSS groupé (.grp) vers JSON
+homepage: https://github.com/citron/pmsi2json
+license: EUPL-1.2
+contents:
+  - src: ${BINARY}
+    dst: /usr/bin/pmsi2json
+  - src: README.md
+    dst: /usr/share/doc/pmsi2json/README.md
+  - src: LICENSE
+    dst: /usr/share/doc/pmsi2json/LICENSE
