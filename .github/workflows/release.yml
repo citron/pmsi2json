@@ -20,9 +20,11 @@ jobs:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             archive: pmsi2json-linux-x86_64.tar.gz
+            pkg_arch: amd64
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             archive: pmsi2json-linux-arm64.tar.gz
+            pkg_arch: arm64
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             archive: pmsi2json-windows-x86_64.zip
@@ -64,11 +66,30 @@ jobs:
           Copy-Item README.md, LICENSE dist/
           Compress-Archive -Path dist/* -DestinationPath ${{ matrix.archive }}
 
+      - name: Package Linux (.deb, .rpm, Arch)
+        if: runner.os == 'Linux'
+        env:
+          PKG_ARCH: ${{ matrix.pkg_arch }}
+          BINARY: target/${{ matrix.target }}/release/pmsi2json
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" = "$GITHUB_REF_NAME" ]; then VERSION="0.1.0"; fi
+          export VERSION
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+          for format in deb rpm archlinux; do
+            "$(go env GOPATH)/bin/nfpm" package --config packaging/nfpm.yaml --packager "$format" --target .
+          done
+          ls -l *.deb *.rpm *.pkg.tar.zst
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.archive }}
-          path: ${{ matrix.archive }}
+          path: |
+            ${{ matrix.archive }}
+            *.deb
+            *.rpm
+            *.pkg.tar.zst
 
   release:
     name: Publish release
