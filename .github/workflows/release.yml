@@ -26,7 +26,7 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             archive: pmsi2json-windows-x86_64.zip
-          - os: macos-13
+          - os: macos-latest
             target: x86_64-apple-darwin
             archive: pmsi2json-macos-x86_64.tar.gz
           - os: macos-latest
